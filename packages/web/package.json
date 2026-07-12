@@ -1,0 +1,18 @@
+{
+  "name": "@archcanvas/web",
+  "version": "0.1.0",
+  "scripts": { "start": "ng serve", "build": "ng build" },
+  "dependencies": {
+    "@angular/common": "^18.0.0",
+    "@angular/core": "^18.0.0",
+    "@angular/platform-browser": "^18.0.0",
+    "@archcanvas/shared": "*",
+    "rxjs": "^7.8.1",
+    "socket.io-client": "^4.7.5"
+  },
+  "devDependencies": {
+    "@angular/cli": "^18.0.0",
+    "@angular/compiler-cli": "^18.0.0",
+    "typescript": "^5.4.0"
+  }
+}

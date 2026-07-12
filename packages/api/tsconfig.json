@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "module": "commonjs", "target": "ES2022", "outDir": "dist", "baseUrl": ".",
+    "experimentalDecorators": true, "emitDecoratorMetadata": true,
+    "strict": true, "esModuleInterop": true, "skipLibCheck": true,
+    "paths": { "@archcanvas/shared": ["../shared/src/index.ts"] }
+  },
+  "include": ["src", "test"]
+}

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArchCanvas · Dawnguard — Shared Architecture Workspace</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050507; --elevated:#0d0d11; --surface:#121218; --surface-2:#17171e;
+  --border:#232329; --border-soft:#1a1a20;
+  --text:#f4f4f5; --dim:#9b9ba6; --mute:#63636e;
+  --accent:#818cf8; --danger:#f4726b; --warn:#f0b542; --ok:#4ade9e;
+  --display:'Space Grotesk',sans-serif; --body:'Inter',sans-serif; --mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--body); background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 60% 50% at 100% 0%, rgba(99,102,241,.10), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 0% 100%, rgba(56,58,120,.10), transparent 60%);
+  -webkit-font-smoothing:antialiased;}
+.nav{display:flex; align-items:center; justify-content:space-between; padding:1rem 2rem;
+  border-bottom:1px solid var(--border-soft); position:sticky; top:0; background:rgba(5,5,7,.75); backdrop-filter:blur(16px); z-index:50;}
+.brand{display:flex; align-items:center; gap:.7rem}
+.mark{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#fff,#c9cbff); color:#0a0a12; font-family:var(--display); font-weight:700}
+.brand b{font-family:var(--display); font-weight:600; letter-spacing:-.01em; font-size:1.02rem}
+.brand span{color:var(--mute); font-size:.72rem; margin-left:.15rem}
+.presence{display:flex; align-items:center; gap:.4rem}
+.ava{width:26px;height:26px;border-radius:50%; display:grid;place-items:center; font-size:.68rem; font-weight:600; color:#0a0a12; border:2px solid var(--bg); margin-left:-8px}
+.presence .plabel{font-family:var(--mono); font-size:.66rem; color:var(--mute); margin-left:.6rem}
+.wrap{max-width:1500px; margin:0 auto; padding:2.2rem 2rem 4rem}
+.hero{margin-bottom:1.8rem; max-width:740px}
+.eyebrow{font-family:var(--mono); font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); margin-bottom:1rem}
+h1{font-family:var(--display); font-weight:600; font-size:clamp(1.9rem,4.4vw,3.1rem); letter-spacing:-.03em; line-height:1.03; margin-bottom:1rem}
+.hero p{color:var(--dim); font-size:1.02rem; line-height:1.55; max-width:620px}
+.layout{display:grid; grid-template-columns:1fr 320px; gap:1.1rem; align-items:start}
+@media(max-width:1080px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--elevated); border:1px solid var(--border-soft); border-radius:16px; overflow:hidden}
+.panel-head{padding:.9rem 1.1rem; border-bottom:1px solid var(--border-soft); display:flex; align-items:center; justify-content:space-between}
+.panel-head h3{font-family:var(--display); font-weight:500; font-size:.9rem}
+.panel-head .sub{font-family:var(--mono); font-size:.64rem; color:var(--mute)}
+.toolbar{display:flex; gap:.5rem; padding:.7rem 1.1rem; border-bottom:1px solid var(--border-soft); flex-wrap:wrap; align-items:center}
+.tool{font-family:var(--body); font-size:.75rem; font-weight:500; padding:.45rem .8rem; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); cursor:pointer; transition:.16s}
+.tool:hover{border-color:var(--dim)}
+.tool.primary{background:#fff; color:#0a0a12; border-color:#fff; font-weight:600}
+.tsep{width:1px; height:20px; background:var(--border-soft); margin:0 .2rem}
+.canvas{position:relative; height:520px; background:
+  radial-gradient(circle at 1px 1px, rgba(255,255,255,.05) 1px, transparent 0);
+  background-size:26px 26px; overflow:hidden; cursor:default}
+.edge-svg{position:absolute; inset:0; pointer-events:none; z-index:1}
+.node{position:absolute; z-index:2; width:118px; padding:.7rem .8rem; border-radius:12px;
+  background:var(--surface-2); border:1px solid var(--border); cursor:grab; user-select:none; transition:box-shadow .2s, border-color .2s}
+.node:active{cursor:grabbing}
+.node.sel{border-color:var(--accent); box-shadow:0 0 0 3px rgba(129,140,248,.18)}
+.node.bad{border-color:var(--danger); box-shadow:0 0 0 3px rgba(244,114,107,.16)}
+.node.warn{border-color:var(--warn); box-shadow:0 0 0 3px rgba(240,181,66,.14)}
+.node.ok{border-color:var(--ok); box-shadow:0 0 0 3px rgba(74,222,158,.14)}
+.node .nic{font-size:1.1rem; margin-bottom:.3rem}
+.node .nname{font-size:.78rem; font-weight:600}
+.node .ntype{font-family:var(--mono); font-size:.58rem; color:var(--mute); margin-top:.1rem}
+.node .ring{position:absolute; top:-8px; right:-8px; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:.62rem; border:2px solid var(--bg)}
+.ring.bad{background:var(--danger); color:#fff}
+.ring.warn{background:var(--warn); color:#0a0a12}
+.ring.ok{background:var(--ok); color:#0a0a12}
+.cursor{position:absolute; z-index:9; pointer-events:none; transition:top .5s cubic-bezier(.3,.7,.3,1), left .5s cubic-bezier(.3,.7,.3,1); font-size:.6rem}
+.cursor svg{display:block}
+.cursor .clabel{font-family:var(--mono); font-size:.58rem; padding:.1rem .35rem; border-radius:4px; color:#0a0a12; font-weight:600; white-space:nowrap; transform:translate(8px,-2px)}
+.side{display:flex; flex-direction:column; gap:1.1rem}
+.vsummary{padding:1.1rem}
+.vhead{display:flex; align-items:baseline; gap:.5rem; margin-bottom:.2rem}
+.vhead .vn{font-family:var(--display); font-weight:600; font-size:2rem; letter-spacing:-.02em}
+.vhead .vl{font-size:.7rem; color:var(--mute); text-transform:uppercase; letter-spacing:.09em}
+.vstat{display:flex; gap:.5rem; margin-top:.9rem}
+.vpill{flex:1; text-align:center; background:var(--surface); border:1px solid var(--border-soft); border-radius:10px; padding:.55rem}
+.vpill .n{font-family:var(--display); font-weight:600; font-size:1.15rem}
+.vpill .t{font-size:.58rem; color:var(--mute); text-transform:uppercase; letter-spacing:.06em; margin-top:.2rem}
+.vpill.bad .n{color:var(--danger)} .vpill.warn .n{color:var(--warn)} .vpill.ok .n{color:var(--ok)}
+.issues{padding:.7rem; display:flex; flex-direction:column; gap:.5rem; max-height:300px; overflow:auto}
+.issue{display:flex; gap:.6rem; padding:.6rem .7rem; border-radius:10px; background:var(--surface); border:1px solid var(--border-soft); border-left:3px solid var(--mute); animation:slide .25s ease; cursor:pointer}
+.issue:hover{border-color:var(--border)}
+.issue.bad{border-left-color:var(--danger)} .issue.warn{border-left-color:var(--warn)}
+@keyframes slide{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.issue .it{font-size:.76rem; font-weight:600} .issue .id{font-size:.66rem; color:var(--mute); margin-top:.15rem; line-height:1.4; font-family:var(--mono)}
+.empty-state{color:var(--mute); font-size:.78rem; text-align:center; padding:2rem 1rem; font-family:var(--mono)}
+.chiprow{display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1.2rem}
+.chip{font-family:var(--mono); font-size:.66rem; color:var(--dim); border:1px solid var(--border-soft); border-radius:999px; padding:.35rem .7rem}
+.validating{position:absolute; top:.8rem; left:50%; transform:translateX(-50%); z-index:8; font-family:var(--mono); font-size:.66rem; color:var(--accent); background:rgba(129,140,248,.12); border:1px solid rgba(129,140,248,.3); border-radius:999px; padding:.3rem .8rem; opacity:0; transition:.2s}
+.validating.on{opacity:1}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="brand"><div class="mark">D</div><b>ArchCanvas</b><span>· Dawnguard</span></div>
+  <div class="presence" id="presence"></div>
+</nav>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Shared architecture workspace</div>
+    <h1>Security and engineering, designing in the same room.</h1>
+    <p>Drag services onto the canvas and connect them. Every change is validated in real time against secure-by-design rules — findings surface on the node itself, so risky patterns never make it past the drawing board.</p>
+  </div>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="toolbar">
+        <button class="tool" onclick="addNode('internet')">+ Internet</button>
+        <button class="tool" onclick="addNode('alb')">+ Load Balancer</button>
+        <button class="tool" onclick="addNode('svc')">+ Service</button>
+        <button class="tool" onclick="addNode('db')">+ Database</button>
+        <button class="tool" onclick="addNode('bucket')">+ Bucket</button>
+        <span class="tsep"></span>
+        <button class="tool" id="connectBtn" onclick="toggleConnect()">↔ Connect</button>
+        <button class="tool primary" onclick="validateAll()">◆ Validate</button>
+        <button class="tool" onclick="resetCanvas()">Reset</button>
+        <span class="sub" style="font-family:var(--mono);font-size:.62rem;color:var(--mute);margin-left:auto">drag nodes · click two to link</span>
+      </div>
+      <div class="canvas" id="canvas">
+        <div class="validating" id="validating">◆ validating design…</div>
+        <svg class="edge-svg" id="edges"></svg>
+      </div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <div class="panel-head"><h3>Live validation</h3><span class="sub" id="vSub">idle</span></div>
+        <div class="vsummary">
+          <div class="vhead"><span class="vn" id="vScore">—</span><span class="vl">secure score</span></div>
+          <div class="vstat">
+            <div class="vpill bad"><div class="n" id="vHigh">0</div><div class="t">high</div></div>
+            <div class="vpill warn"><div class="n" id="vMed">0</div><div class="t">medium</div></div>
+            <div class="vpill ok"><div class="n" id="vOk">0</div><div class="t">passing</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Findings</h3><span class="sub" id="iCount">0</span></div>
+        <div class="issues" id="issues"><div class="empty-state">Validate to see findings on the canvas</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chiprow">
+    <span class="chip">Angular</span><span class="chip">NestJS typed API</span><span class="chip">real-time validation</span>
+    <span class="chip">multi-user presence</span><span class="chip">secure-by-design rules</span>
+  </div>
+</div>
+
+<script>
+const TYPES={
+  internet:{icon:'🌍',name:'Internet',type:'external'},
+  alb:{icon:'⚖️',name:'Load Balancer',type:'aws.lb'},
+  svc:{icon:'⬡',name:'Service',type:'aws.ecs.Service'},
+  db:{icon:'🗄️',name:'Database',type:'aws.rds'},
+  bucket:{icon:'📦',name:'Bucket',type:'aws.s3'},
+};
+let nodes=[], edges=[], nid=0, eid=0;
+let connectMode=false, connectFrom=null, selected=null;
+
+const canvas=document.getElementById('canvas');
+const edgeSvg=document.getElementById('edges');
+
+function addNode(kind, x, y){
+  const t=TYPES[kind];
+  const node={id:'n'+(nid++), kind, x: x??(60+Math.random()*380), y: y??(60+Math.random()*340), status:null};
+  nodes.push(node);
+  const el=document.createElement('div');
+  el.className='node'; el.id=node.id;
+  el.style.left=node.x+'px'; el.style.top=node.y+'px';
+  el.innerHTML=`<div class="nic">${t.icon}</div><div class="nname">${t.name}</div><div class="ntype">${t.type}</div>`;
+  el.addEventListener('mousedown', e=>startDrag(e,node,el));
+  el.addEventListener('click', e=>{ if(!dragMoved) onNodeClick(node,el); });
+  canvas.appendChild(el);
+  clearValidation();
+}
+
+// dragging
+let dragNode=null, dragEl=null, offX=0, offY=0, dragMoved=false;
+function startDrag(e,node,el){
+  if(connectMode) return;
+  dragNode=node; dragEl=el; dragMoved=false;
+  const r=canvas.getBoundingClientRect();
+  offX=e.clientX-r.left-node.x; offY=e.clientY-r.top-node.y;
+  document.addEventListener('mousemove',onDrag);
+  document.addEventListener('mouseup',endDrag);
+  e.preventDefault();
+}
+function onDrag(e){
+  if(!dragNode)return; dragMoved=true;
+  const r=canvas.getBoundingClientRect();
+  dragNode.x=Math.max(0,Math.min(r.width-118, e.clientX-r.left-offX));
+  dragNode.y=Math.max(0,Math.min(r.height-70, e.clientY-r.top-offY));
+  dragEl.style.left=dragNode.x+'px'; dragEl.style.top=dragNode.y+'px';
+  drawEdges();
+}
+function endDrag(){ dragNode=null; dragEl=null;
+  document.removeEventListener('mousemove',onDrag);
+  document.removeEventListener('mouseup',endDrag);
+}
+
+function toggleConnect(){
+  connectMode=!connectMode; connectFrom=null;
+  const b=document.getElementById('connectBtn');
+  b.classList.toggle('primary',connectMode);
+  b.textContent = connectMode?'↔ Connecting…':'↔ Connect';
+  clearSel();
+}
+function onNodeClick(node,el){
+  if(connectMode){
+    if(!connectFrom){ connectFrom=node; el.classList.add('sel'); }
+    else if(connectFrom.id!==node.id){
+      edges.push({id:'e'+(eid++), from:connectFrom.id, to:node.id});
+      document.getElementById(connectFrom.id).classList.remove('sel');
+      connectFrom=null; drawEdges(); clearValidation();
+    }
+  }
+}
+function clearSel(){ document.querySelectorAll('.node.sel').forEach(n=>n.classList.remove('sel')); }
+
+function nodeCenter(id){ const n=nodes.find(x=>x.id===id); return {x:n.x+59, y:n.y+35}; }
+function drawEdges(){
+  edgeSvg.innerHTML = edges.map(e=>{
+    const a=nodeCenter(e.from), b=nodeCenter(e.to);
+    const bad=e.bad;
+    return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"
+      stroke="${bad?'#f4726b':'#3a3a44'}" stroke-width="${bad?2.2:1.6}"
+      stroke-dasharray="${bad?'5 4':'0'}" />`;
+  }).join('');
+}
+
+// validation rules
+function validateAll(){
+  const v=document.getElementById('validating'); v.classList.add('on');
+  document.getElementById('vSub').textContent='running…';
+  // clear old rings
+  nodes.forEach(n=>{ const el=document.getElementById(n.id); el.className='node'; const r=el.querySelector('.ring'); if(r)r.remove(); n.status=null; });
+  edges.forEach(e=>e.bad=false);
+
+  setTimeout(()=>{
+    const findings=[];
+    const has=k=>nodes.filter(n=>n.kind===k);
+    const edgeBetween=(k1,k2)=>edges.find(e=>{
+      const f=nodes.find(n=>n.id===e.from), t=nodes.find(n=>n.id===e.to);
+      return (f.kind===k1&&t.kind===k2)||(f.kind===k2&&t.kind===k1);
+    });
+
+    // rule: internet -> db directly = high
+    edges.forEach(e=>{
+      const f=nodes.find(n=>n.id===e.from), t=nodes.find(n=>n.id===e.to);
+      const kinds=[f.kind,t.kind];
+      if(kinds.includes('internet')&&kinds.includes('db')){
+        e.bad=true; flag(f.kind==='db'?f:t,'bad');
+        findings.push({sev:'bad',title:'Database exposed to internet',desc:'Direct internet→database path. Place the DB in a private subnet behind a service.'});
+      }
+      if(kinds.includes('internet')&&kinds.includes('bucket')){
+        e.bad=true; flag(f.kind==='bucket'?f:t,'bad');
+        findings.push({sev:'bad',title:'Bucket reachable from internet',desc:'Public bucket exposure. Block public access and serve via CDN.'});
+      }
+      if(kinds.includes('internet')&&kinds.includes('svc')){
+        e.bad=true; flag(f.kind==='svc'?f:t,'warn');
+        findings.push({sev:'warn',title:'Service directly internet-facing',desc:'No load balancer / WAF in front of the service.'});
+      }
+    });
+
+    // rule: db present but no service in front
+    has('db').forEach(db=>{
+      const linked=edges.some(e=>{const f=nodes.find(n=>n.id===e.from),t=nodes.find(n=>n.id===e.to);
+        return (e.from===db.id||e.to===db.id)&&(f.kind==='svc'||t.kind==='svc');});
+      if(!linked && edges.some(e=>e.from===db.id||e.to===db.id)===false){
+        flag(db,'warn');
+        findings.push({sev:'warn',title:'Database not reachable via a service',desc:'Isolated or misconnected DB — no application tier in front.'});
+      }
+    });
+
+    // rule: internet but no ALB = warn
+    if(has('internet').length && !has('alb').length && has('svc').length){
+      findings.push({sev:'warn',title:'No load balancer at the edge',desc:'Add a load balancer to terminate TLS and shield services.'});
+    }
+
+    // mark healthy nodes ok
+    nodes.forEach(n=>{ if(!n.status){ flag(n,'ok'); } });
+
+    drawEdges();
+    renderFindings(findings);
+    v.classList.remove('on');
+  }, 850);
+}
+
+function flag(node,status){
+  // priority bad>warn>ok
+  const rank={ok:0,warn:1,bad:2};
+  if(node.status && rank[node.status]>=rank[status]) return;
+  node.status=status;
+  const el=document.getElementById(node.id);
+  el.classList.remove('bad','warn','ok'); el.classList.add(status);
+  let r=el.querySelector('.ring'); if(r)r.remove();
+  r=document.createElement('div'); r.className='ring '+status;
+  r.textContent = status==='bad'?'!':status==='warn'?'△':'✓';
+  el.appendChild(r);
+}
+
+function renderFindings(finds){
+  const high=finds.filter(f=>f.sev==='bad').length;
+  const med=finds.filter(f=>f.sev==='warn').length;
+  const ok=nodes.filter(n=>n.status==='ok').length;
+  document.getElementById('vHigh').textContent=high;
+  document.getElementById('vMed').textContent=med;
+  document.getElementById('vOk').textContent=ok;
+  const score= nodes.length===0?0 : Math.max(15, Math.round(100 - high*22 - med*10));
+  const sc=document.getElementById('vScore'); sc.textContent=score;
+  sc.style.color= score>85?'var(--ok)':score>60?'var(--warn)':'var(--danger)';
+  document.getElementById('vSub').textContent = finds.length? `${finds.length} finding${finds.length>1?'s':''}` : 'clean';
+  document.getElementById('iCount').textContent=finds.length;
+  const box=document.getElementById('issues');
+  if(!finds.length){ box.innerHTML='<div class="empty-state" style="color:var(--ok)">No findings — design is secure ✓</div>'; return; }
+  box.innerHTML='';
+  finds.forEach((f,i)=> setTimeout(()=>{
+    const d=document.createElement('div'); d.className='issue '+f.sev;
+    d.innerHTML=`<div><div class="it">${f.title}</div><div class="id">${f.desc}</div></div>`;
+    box.appendChild(d);
+  }, i*80));
+}
+
+function clearValidation(){
+  document.getElementById('vScore').textContent='—';
+  document.getElementById('vSub').textContent='idle';
+  document.getElementById('vHigh').textContent='0';
+  document.getElementById('vMed').textContent='0';
+  document.getElementById('vOk').textContent='0';
+  document.getElementById('iCount').textContent='0';
+  document.getElementById('issues').innerHTML='<div class="empty-state">Validate to see findings on the canvas</div>';
+}
+
+function resetCanvas(){
+  nodes=[]; edges=[]; connectMode=false; connectFrom=null; nid=0; eid=0;
+  document.querySelectorAll('.node').forEach(n=>n.remove());
+  edgeSvg.innerHTML=''; document.getElementById('connectBtn').classList.remove('primary');
+  document.getElementById('connectBtn').textContent='↔ Connect';
+  clearValidation(); seed();
+}
+
+// collaborator cursors
+const COLLAB=[
+  {name:'Amine',color:'#818cf8'},{name:'Sofia',color:'#4ade9e'},{name:'Kim',color:'#f0b542'}
+];
+function initPresence(){
+  const p=document.getElementById('presence');
+  p.innerHTML = COLLAB.map(c=>`<div class="ava" style="background:${c.color}">${c.name[0]}</div>`).join('')
+    + `<div class="ava" style="background:#fff">S</div><span class="plabel">4 in workspace</span>`;
+  COLLAB.forEach((c,i)=>{
+    const cur=document.createElement('div'); cur.className='cursor'; cur.id='cur'+i;
+    cur.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 2 L2 13 L5.5 9.5 L8 14 L10 13 L7.5 8.5 L12 8.5 Z" fill="${c.color}" stroke="#050507" stroke-width="1"/></svg><span class="clabel" style="background:${c.color}">${c.name}</span>`;
+    canvas.appendChild(cur);
+    moveCursor(cur);
+    setInterval(()=>moveCursor(cur), 1800+i*600);
+  });
+}
+function moveCursor(cur){
+  const r=canvas.getBoundingClientRect();
+  cur.style.left=(30+Math.random()*(r.width-100))+'px';
+  cur.style.top=(30+Math.random()*(r.height-90))+'px';
+}
+
+function seed(){
+  addNode('internet',60,60);
+  addNode('alb',230,70);
+  addNode('svc',400,80);
+  addNode('db',560,200);
+  addNode('bucket',380,340);
+  edges.push({id:'e'+(eid++),from:'n0',to:'n1'});
+  edges.push({id:'e'+(eid++),from:'n1',to:'n2'});
+  edges.push({id:'e'+(eid++),from:'n2',to:'n3'});
+  edges.push({id:'e'+(eid++),from:'n0',to:'n4'}); // internet -> bucket (bad, on purpose)
+  drawEdges();
+}
+
+initPresence(); seed();
+</script>
+</body>
+</html>

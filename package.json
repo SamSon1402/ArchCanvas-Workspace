@@ -1,0 +1,14 @@
+{
+  "name": "archcanvas",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A shared architecture workspace: drag services onto a canvas, connect them, and validate the topology against secure-by-design rules in real time — collaboratively.",
+  "workspaces": ["packages/shared", "packages/api", "packages/web"],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspace @archcanvas/api",
+    "start:api": "npm run start:dev --workspace @archcanvas/api",
+    "start:web": "npm run start --workspace @archcanvas/web"
+  },
+  "engines": { "node": ">=20" }
+}

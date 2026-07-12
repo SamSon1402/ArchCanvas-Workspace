@@ -1,0 +1,14 @@
+services:
+  dynamodb:
+    image: amazon/dynamodb-local:latest
+    command: ["-jar", "DynamoDBLocal.jar", "-inMemory", "-sharedDb"]
+    ports: ["8000:8000"]
+
+  api:
+    build: { context: ., dockerfile: packages/api/Dockerfile }
+    environment:
+      DYNAMO_ENDPOINT: http://dynamodb:8000
+      BOARDS_TABLE: archcanvas-boards
+      WEB_ORIGIN: http://localhost:4200
+    ports: ["3000:3000"]
+    depends_on: [dynamodb]

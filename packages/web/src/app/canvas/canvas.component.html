@@ -1,0 +1,69 @@
+<section class="workspace">
+  <header class="toolbar">
+    <button (click)="add(NodeKind.Internet)">+ Internet</button>
+    <button (click)="add(NodeKind.LoadBalancer)">+ Load balancer</button>
+    <button (click)="add(NodeKind.Service)">+ Service</button>
+    <button (click)="add(NodeKind.Database)">+ Database</button>
+    <button (click)="add(NodeKind.Bucket)">+ Bucket</button>
+    <button class="connect" [class.active]="connecting()" (click)="toggleConnect()">
+      {{ connecting() ? 'Connecting…' : '↔ Connect' }}
+    </button>
+
+    <div class="score" [class.score--bad]="store.score() < 60">
+      {{ store.score() }}<small>secure score</small>
+    </div>
+
+    <div class="presence">
+      @for (c of collab.collaborators(); track c.id) {
+        <span class="avatar" [style.background]="c.color" [title]="c.name">{{ c.name[0] }}</span>
+      }
+    </div>
+  </header>
+
+  <div
+    #surface
+    class="surface"
+    (pointermove)="onPointerMove($event)"
+    (pointerup)="endDrag()"
+    (pointerleave)="endDrag()"
+  >
+    <!-- edge layer -->
+    <svg class="edges">
+      @for (l of edgeLines(); track l.id) {
+        <line [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2" [class.bad]="l.bad" />
+      }
+    </svg>
+
+    <!-- nodes -->
+    @for (node of store.nodes(); track node.id) {
+      <ac-node
+        [node]="node"
+        [status]="store.statusOf(node.id)"
+        (pointerDown)="startDrag(node, $event)"
+        (select)="onNodeSelect(node)"
+        (remove)="remove(node)"
+      />
+    }
+
+    <!-- remote collaborator cursors -->
+    @for (c of collab.collaborators(); track c.id) {
+      @if (collab.cursors()[c.id]; as pos) {
+        <div class="cursor" [style.left.px]="pos.x" [style.top.px]="pos.y" [style.color]="c.color">
+          ▲<span [style.background]="c.color">{{ c.name }}</span>
+        </div>
+      }
+    }
+  </div>
+
+  <aside class="findings">
+    <h3>{{ store.result()?.findings?.length ?? 0 }} finding(s)</h3>
+    @for (f of store.result()?.findings ?? []; track f.ruleId + f.nodeId) {
+      <article class="finding finding--{{ f.severity }}">
+        <strong>{{ f.title }}</strong>
+        <p>{{ f.detail }}</p>
+      </article>
+    } @empty {
+      <p class="clean">No findings — the design is secure.</p>
+    }
+  </aside>
+</section>
